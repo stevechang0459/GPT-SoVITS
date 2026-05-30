@@ -87,6 +87,7 @@ class T2SModel(nn.Module):
     def __init__(self, t2s_path, vits_model):
         super().__init__()
         dict_s1 = torch.load(t2s_path, map_location="cpu")
+        dict_s1 = torch.load(t2s_path, map_location="cpu", weights_only=False)
         self.config = dict_s1["config"]
         self.t2s_model = Text2SemanticLightningModule(self.config, "ojbk", is_train=False)
         self.t2s_model.load_state_dict(dict_s1["weight"])
@@ -192,7 +193,7 @@ class T2SModel(nn.Module):
 class VitsModel(nn.Module):
     def __init__(self, vits_path):
         super().__init__()
-        dict_s2 = torch.load(vits_path, map_location="cpu")
+        dict_s2 = torch.load(vits_path, map_location="cpu", weights_only=False)
         self.hps = dict_s2["config"]
         if dict_s2["weight"]["enc_p.text_embedding.weight"].shape[0] == 322:
             self.hps["model"]["version"] = "v1"
@@ -390,9 +391,9 @@ if __name__ == "__main__":
     except:
         pass
 
-    gpt_path = "GPT_weights/nahida-e25.ckpt"
-    vits_path = "SoVITS_weights/nahida_e30_s3930.pth"
-    exp_path = "nahida"
+    gpt_path = "GPT_weights/Raiden Shogun_ZH-e10.ckpt"
+    vits_path = "SoVITS_weights/Raiden Shogun_ZH_e10_s720_l32.pth"
+    exp_path = "Raiden Shogun_ZH"
     export(vits_path, gpt_path, exp_path)
 
     # soundfile.write("out.wav", a, vits.hps.data.sampling_rate)

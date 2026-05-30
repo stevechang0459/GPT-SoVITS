@@ -972,8 +972,9 @@ def compile_codes_length(codes):
 
 @torch.jit.script_if_tracing
 def compile_ref_length(refer):
-    refer_lengths = torch.LongTensor([refer.size(2)]).to(refer.device)
-    return refer_lengths
+    if isinstance(refer, tuple):
+        refer = refer[0]
+    return torch.LongTensor([refer.size(2)]).to(refer.device)
 
 
 class SynthesizerTrnV3(nn.Module):

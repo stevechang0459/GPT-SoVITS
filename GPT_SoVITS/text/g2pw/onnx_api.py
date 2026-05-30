@@ -340,7 +340,16 @@ class G2PWOnnxConverter(_G2PWBaseOnnxConverter):
             os.path.join(self.model_dir, "g2pw.onnx"),
         )
 
-        if "CUDAExecutionProvider" in onnxruntime.get_available_providers():
+        # Check if OpenVINO is available for Intel NPU/XPU acceleration
+        if "OpenVINOExecutionProvider" in onnxruntime.get_available_providers():
+            self.session_g2pw = onnxruntime.InferenceSession(
+                onnx_path,
+                sess_options=sess_options,
+                providers=["OpenVINOExecutionProvider", "CPUExecutionProvider"],
+                provider_options=[{'device_type': 'NPU'}, {}]
+            )
+        # Fallback to NVIDIA GPU if OpenVINO is not installed
+        elif "CUDAExecutionProvider" in onnxruntime.get_available_providers():
             self.session_g2pw = onnxruntime.InferenceSession(
                 onnx_path,
                 sess_options=sess_options,
