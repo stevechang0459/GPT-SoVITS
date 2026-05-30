@@ -102,6 +102,9 @@ RESP:
 """
 
 import os
+# Import IPEX to enable Intel XPU hardware acceleration for the V2 API
+import intel_extension_for_pytorch as ipex
+import torch
 import sys
 import traceback
 from typing import Generator, Union
@@ -136,7 +139,8 @@ parser.add_argument("-a", "--bind_addr", type=str, default="127.0.0.1", help="de
 parser.add_argument("-p", "--port", type=int, default="9880", help="default: 9880")
 args = parser.parse_args()
 config_path = args.tts_config
-# device = args.device
+# Force the API V2 application to utilize the Intel XPU instead of default CUDA
+device = "xpu" if torch.xpu.is_available() else "cpu"
 port = args.port
 host = args.bind_addr
 argv = sys.argv
@@ -145,6 +149,14 @@ if config_path in [None, ""]:
     config_path = "GPT-SoVITS/configs/tts_infer.yaml"
 
 tts_config = TTS_Config(config_path)
+
+# --- ADD THESE TWO LINES TO OVERRIDE CPU DOWNGRADE ---
+# Force the device back to Intel XPU bypassing the hardcoded CUDA check
+tts_config.device = "xpu"
+# Ensure half precision is explicitly disabled for current XPU compatibility
+tts_config.is_half = False
+# -----------------------------------------------------
+
 print(tts_config)
 tts_pipeline = TTS(tts_config)
 
@@ -384,7 +396,7 @@ async def tts_handle(req: dict):
     check_res = check_params(req)
     if check_res is not None:
         return check_res
-    
+
     if streaming_mode == 0:
         streaming_mode = False
         return_fragment = False
